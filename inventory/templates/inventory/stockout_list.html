@@ -1,0 +1,59 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}Stock OUT Records{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h4><i class="fas fa-list me-2" style="color:#ff6b00"></i>Stock OUT Records</h4>
+    <!-- Search Filters -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="invoice" class="form-control" placeholder="Invoice No" value="{{ invoice_search }}">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="item" class="form-control" placeholder="Item Name" value="{{ item_search }}">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="district" class="form-control" placeholder="District" value="{{ district_search }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-orange">Search</button>
+                    <a href="{% url 'stockout_list' %}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr><th>Invoice #</th><th>Date</th><th>District</th><th>Item</th><th>Quantity</th><th>Rate</th><th>Amount</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for record in page_obj %}
+                <tr>
+                    <td>{{ record.invoice_no }}</td>
+                    <td>{{ record.invoice_date }}</td>
+                    <td>{{ record.district.name }}</td>
+                    <td>{{ record.item.name }}</td>
+                    <td>{{ record.quantity }}</td>
+                    <td>PKR {{ record.rate }}</td>
+                    <td>PKR {{ record.amount|floatformat:0 }}</td>
+                    <td>
+                        <a href="{% url 'print_invoice' 'out' record.id %}" class="btn btn-sm btn-info" target="_blank">
+                            <i class="fas fa-print"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center">No records found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'includes/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

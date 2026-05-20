@@ -1,0 +1,28 @@
+{% extends 'inventory/base.html' %}
+
+{% block title %}District Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h4><i class="fas fa-map-marker-alt me-2" style="color:#ff6b00"></i>District-wise Stock Report</h4>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr><th>District</th><th>Total Stock IN (Qty)</th><th>Total Stock OUT (Qty)</th><th>Balance Qty</th></tr>
+            </thead>
+            <tbody>
+                {% for data in report_data %}
+                <tr>
+                    <td>{{ data.district.name }}</td>
+                    <td>{{ data.stock_in_qty }}</td>
+                    <td>{{ data.stock_out_qty }}</td>
+                    <td>{{ data.balance_qty }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">No data found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends 'inventory/base_auth.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 mt-4">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4><i class="fas fa-user-plus me-2"></i>Register Account</h4>
+                    <small>Create a new account</small>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" id="registerForm">
+                        {% csrf_token %}
+                        
+                        <!-- Username field with icon -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-user me-1" style="color: #ff6b00;"></i> Username
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-user text-muted"></i>
+                                </span>
+                                {{ form.username }}
+                            </div>
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">{{ form.username.errors|striptags }}</div>
+                            {% endif %}
+                            <small class="text-muted">150 characters or fewer. Letters, digits and @/./+/-/_ only.</small>
+                        </div>
+                        
+                        <!-- Email field with icon -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-envelope me-1" style="color: #ff6b00;"></i> Email
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-envelope text-muted"></i>
+                                </span>
+                                {{ form.email }}
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Password1 with eye toggle -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-lock me-1" style="color: #ff6b00;"></i> Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-lock text-muted"></i>
+                                </span>
+                                {{ form.password1 }}
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="id_password1" style="border-left: none;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password1.errors %}
+                                <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
+                            {% endif %}
+                            <small class="text-muted">No complexity rules – any password works.</small>
+                        </div>
+                        
+                        <!-- Password2 with eye toggle -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="fas fa-check-circle me-1" style="color: #ff6b00;"></i> Confirm Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-check text-muted"></i>
+                                </span>
+                                {{ form.password2 }}
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="id_password2" style="border-left: none;">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-orange w-100 py-2">
+                            <i class="fas fa-user-check me-2"></i>Register
+                        </button>
+                    </form>
+                    <hr>
+                    <div class="text-center">
+                        <p class="mb-0">Already have an account? <a href="{% url 'login' %}" class="text-orange fw-bold">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .input-group-text {
+        background-color: white;
+        border-right: none;
+    }
+    .input-group .form-control {
+        border-left: none;
+    }
+    .input-group .form-control:focus {
+        border-color: #ff6b00;
+        box-shadow: none;
+    }
+    .input-group:focus-within {
+        box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.25);
+        border-radius: 0.375rem;
+    }
+    .toggle-password {
+        border-left: none;
+        border-right: 1px solid #ced4da;
+    }
+    .toggle-password:hover {
+        background-color: #ff6b00;
+        color: white;
+    }
+</style>
+
+<script>
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-target');
+            const input = document.getElementById(targetId);
+            const icon = this.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+</script>
+{% endblock %}

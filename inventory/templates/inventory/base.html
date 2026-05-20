@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory System - {% block title %}Dashboard{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --black: #1a1a1a;
+            --orange: #ff6b00;
+            --orange-dark: #cc5500;
+        }
+        body { background-color: #f5f5f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar {
+            min-height: 100vh;
+            background: var(--black);
+            color: white;
+        }
+        .sidebar .brand {
+            background: var(--orange);
+            padding: 15px;
+            text-align: center;
+        }
+        .sidebar .nav-link {
+            color: #ccc;
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: var(--orange);
+            color: white;
+            transform: translateX(5px);
+        }
+        .sidebar .nav-link i { width: 25px; }
+        .navbar-top {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-bottom: 3px solid var(--orange);
+        }
+        .card-stats {
+            border: none;
+            border-radius: 15px;
+            transition: transform 0.3s;
+        }
+        .card-stats:hover { transform: translateY(-5px); }
+        .bg-orange { background: var(--orange); color: white; }
+        .btn-orange {
+            background: var(--orange);
+            border-color: var(--orange);
+            color: white;
+        }
+        .btn-orange:hover {
+            background: var(--orange-dark);
+            color: white;
+        }
+        .btn-outline-orange {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+        .btn-outline-orange:hover {
+            background: var(--orange);
+            color: white;
+        }
+        .table thead th {
+            background: var(--black);
+            color: white;
+        }
+        .table-hover tbody tr:hover {
+            background: rgba(255, 107, 0, 0.1);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--orange);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.25);
+        }
+        .page-item.active .page-link {
+            background: var(--orange);
+            border-color: var(--orange);
+        }
+        .page-link { color: var(--orange); }
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+        .toast {
+            border-left: 5px solid;
+        }
+        .toast.bg-success { border-left-color: #28a745; }
+        .toast.bg-danger { border-left-color: #dc3545; }
+        .toast.bg-warning { border-left-color: #ffc107; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0 sidebar">
+                <div class="brand">
+                    <h4><i class="fas fa-boxes me-2"></i>Inventory System</h4>
+                    <small class="text-white-50">{{ request.user.username }}</small>
+                </div>
+                <nav class="nav flex-column px-3 mt-3">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'district_list' %}active{% endif %}" href="{% url 'district_list' %}">
+                        <i class="fas fa-map-marker-alt me-2"></i> Districts
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'item_list' %}active{% endif %}" href="{% url 'item_list' %}">
+                        <i class="fas fa-box me-2"></i> Items
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'stockin_create' %}active{% endif %}" href="{% url 'stockin_create' %}">
+                        <i class="fas fa-arrow-down me-2"></i> Stock IN
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'stockout_create' %}active{% endif %}" href="{% url 'stockout_create' %}">
+                        <i class="fas fa-arrow-up me-2"></i> Stock OUT
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'stockin_list' %}active{% endif %}" href="{% url 'stockin_list' %}">
+                        <i class="fas fa-list me-2"></i> Stock IN Records
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'stockout_list' %}active{% endif %}" href="{% url 'stockout_list' %}">
+                        <i class="fas fa-list me-2"></i> Stock OUT Records
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'item_report' %}active{% endif %}" href="{% url 'item_report' %}">
+                        <i class="fas fa-boxes me-2"></i> Item Report
+                    </a>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'district_report' %}active{% endif %}" href="{% url 'district_report' %}">
+                        <i class="fas fa-map-marker-alt me-2"></i> District Report
+                    </a>
+                    <hr class="bg-secondary">
+                    <a class="nav-link" href="{% url 'logout' %}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </nav>
+            </div>
+            <!-- Main Content -->
+            <div class="col-md-10 p-0 main-content">
+                <nav class="navbar navbar-top px-4 py-3">
+                    <div class="d-flex align-items-center">
+                        <h5 class="mb-0 text-dark">Inventory Management System</h5>
+                    </div>
+                    <div class="ms-auto">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-orange dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle me-2"></i> {{ request.user.username }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+                <div class="p-4">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Messages -->
+    <div class="toast-container">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="toast show" role="alert" data-bs-autohide="true" data-bs-delay="5000">
+                <div class="toast-header {{ message.tags }}">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} me-2"></i>
+                    <strong class="me-auto">{{ message.tags|title }}</strong>
+                    <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">{{ message }}</div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+            toastElList.forEach(function(toastEl) {
+                new bootstrap.Toast(toastEl, { autohide: true, delay: 5000 }).show();
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,62 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Manage Districts{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4><i class="fas fa-map-marker-alt me-2" style="color:#ff6b00"></i>District Master</h4>
+        <a href="{% url 'district_create' %}" class="btn btn-orange">
+            <i class="fas fa-plus me-2"></i>Add New District
+        </a>
+    </div>
+
+    <!-- Search Card -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-8">
+                    <input type="text" name="search" class="form-control" placeholder="Search by district name..." value="{{ search }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-orange">Search</button>
+                    <a href="{% url 'district_list' %}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>District Name</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for district in page_obj %}
+                <tr>
+                    <td>{{ district.name }}</td>
+                    <td>{{ district.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'district_edit' district.id %}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'district_delete' district.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this district? This may affect existing stock records.')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No districts found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'includes/pagination.html' with page_obj=page_obj %}
+</div>
+{% endblock %}

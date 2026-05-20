@@ -1,0 +1,188 @@
+{% extends 'inventory/base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4"><i class="fas fa-chart-line me-2" style="color: #ff6b00;"></i>Dashboard</h2>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card card-stats bg-orange text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Stock IN</h6>
+                            <h3 class="mb-0">PKR {{ stock_in_total|floatformat:0|intcomma }}</h3>
+                        </div>
+                        <i class="fas fa-arrow-down fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stats bg-dark text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Stock OUT</h6>
+                            <h3 class="mb-0">PKR {{ stock_out_total|floatformat:0|intcomma }}</h3>
+                        </div>
+                        <i class="fas fa-arrow-up fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stats bg-orange text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Current Stock Value</h6>
+                            <h3 class="mb-0">PKR {{ total_current_stock|floatformat:0|intcomma }}</h3>
+                        </div>
+                        <i class="fas fa-boxes fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    {% if low_stock_items %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <h5><i class="fas fa-exclamation-triangle me-2"></i>Low Stock Alert!</h5>
+        <ul class="mb-0">
+            {% for item in low_stock_items %}
+            <li><strong>{{ item.name }}</strong> - Current Stock: {{ item.current_stock }} {{ item.unit }} (Threshold: {{ item.low_stock_threshold }})</li>
+            {% endfor %}
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- Import/Export Buttons -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="btn-group">
+                <button type="button" class="btn btn-orange dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-file-excel me-1"></i> Export
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'export_excel' 'in' %}"><i class="fas fa-download me-2"></i>Export Stock IN</a></li>
+                    <li><a class="dropdown-item" href="{% url 'export_excel' 'out' %}"><i class="fas fa-download me-2"></i>Export Stock OUT</a></li>
+                </ul>
+                <button type="button" class="btn btn-dark dropdown-toggle ms-2" data-bs-toggle="dropdown">
+                    <i class="fas fa-upload me-1"></i> Import
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'import_excel' 'in' %}"><i class="fas fa-upload me-2"></i>Import Stock IN</a></li>
+                    <li><a class="dropdown-item" href="{% url 'import_excel' 'out' %}"><i class="fas fa-upload me-2"></i>Import Stock OUT</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-arrow-down me-2"></i>Recent Stock IN</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-dark">
+                                <tr><th>Invoice</th><th>Item</th><th>Qty</th><th>Amount</th><th>Date</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in recent_in %}
+                                <tr>
+                                    <td>{{ inv.invoice_no }}</td>
+                                    <td>{{ inv.item.name|truncatechars:20 }}</td>
+                                    <td>{{ inv.quantity }}</td>
+                                    <td>PKR {{ inv.amount|floatformat:0|intcomma }}</td>
+                                    <td>{{ inv.invoice_date }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center">No records found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-arrow-up me-2"></i>Recent Stock OUT</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-dark">
+                                <tr><th>Invoice</th><th>Item</th><th>Qty</th><th>Amount</th><th>Date</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in recent_out %}
+                                <tr>
+                                    <td>{{ inv.invoice_no }}</td>
+                                    <td>{{ inv.item.name|truncatechars:20 }}</td>
+                                    <td>{{ inv.quantity }}</td>
+                                    <td>PKR {{ inv.amount|floatformat:0|intcomma }}</td>
+                                    <td>{{ inv.invoice_date }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="5" class="text-center">No records found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Chart -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Top 10 Items by Current Stock</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="stockChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var ctx = document.getElementById('stockChart').getContext('2d');
+    var items = [{% for item in items|slice:":10" %}'{{ item.name|escapejs }}',{% endfor %}];
+    var stocks = [{% for item in items|slice:":10" %}{{ item.current_stock }},{% endfor %}];
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: items,
+            datasets: [{
+                label: 'Current Stock (Units)',
+                data: stocks,
+                backgroundColor: 'rgba(255, 107, 0, 0.6)',
+                borderColor: '#ff6b00',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Stock Quantity' } } }
+        }
+    });
+</script>
+{% endblock %}
